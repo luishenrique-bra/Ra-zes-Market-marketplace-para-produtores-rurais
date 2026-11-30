@@ -20,7 +20,7 @@ create table produtor (
 
 create table endereco (
     codigo serial primary key,
-    usuarioid integer not null references usuario(codigo) on delete cascade,
+    codigo_usuario integer not null references usuario(codigo) on delete cascade,
     cidade varchar(100) not null,
     estado char(2) not null,
     logradouro varchar(150) not null,
@@ -32,6 +32,7 @@ create table endereco (
 
 create table produto(
     codigo serial primary key,
+    codigo_produtor integer not null references produtor(codigo) on delete cascade,
     nome varchar(100) not null,
     preco numeric not null,
     peso numeric not null,
@@ -40,17 +41,17 @@ create table produto(
 
 create table pedido (
     codigo serial primary key,
-    consumidorid integer not null references consumidor(codigo) on delete cascade,
+    codigo_consumidor integer not null references consumidor(codigo) on delete cascade,
     datapedido timestamp not null,
     status varchar(20),
-	motivocancelamento varchar(255),
-	datacancelamento timestamp
+    motivocancelamento varchar(255),
+    datacancelamento timestamp
 );
 
 create table itempedido(
     codigo serial primary key,
-    pedidoid integer not null references pedido(codigo) on delete cascade,
-    produtoid integer not null references produto(codigo) on delete cascade,
+    codigo_pedido integer not null references pedido(codigo) on delete cascade,
+    codigo_produto integer not null references produto(codigo) on delete cascade,
     quantidade integer not null,
     precounitario numeric not null
 );

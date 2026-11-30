@@ -23,16 +23,6 @@ public class ProdutorCadastrar extends HttpServlet {
     private static final Set<String> UFS = Set.of(
         "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA",
         "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO");
-    private static String texto(String s) {
-        return (s == null) ? "" : s.trim();
-    }
-    private static String digitos(String s) {
-        return (s == null) ? "" : s.replaceAll("\\D", "");
-    }
-    private static int inteiro(String s) {
-        String d = digitos(s);
-        return (d.isEmpty() || d.length() > 9) ? 0 : Integer.parseInt(d);
-    }
 
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
@@ -41,22 +31,35 @@ public class ProdutorCadastrar extends HttpServlet {
         try {
             ProdutorDAO dao = new ProdutorDAO();
             
-            int id = inteiro(request.getParameter("id"));
-            String nome = texto(request.getParameter("nome"));
-            String nomePropriedade = texto(request.getParameter("nomePropriedade"));
-            String cpf = digitos(request.getParameter("cpf"));
-            String cnpj = digitos(request.getParameter("cnpj"));
-            String email = texto(request.getParameter("email")).toLowerCase();
-            String telefone = texto(request.getParameter("telefone"));
+            String idStr = request.getParameter("id");
+            int id = (idStr == null || idStr.isBlank()) ? 0 : Integer.parseInt(idStr.trim());
+            String nome = request.getParameter("nome");
+            nome = (nome == null) ? "" : nome.trim();
+            String nomePropriedade = request.getParameter("nomePropriedade");
+            nomePropriedade = (nomePropriedade == null) ? "" : nomePropriedade.trim();
+            String cpf = request.getParameter("cpf");
+            cpf = (cpf == null) ? "" : cpf.replaceAll("\\D", "");
+            String cnpj = request.getParameter("cnpj");
+            cnpj = (cnpj == null) ? "" : cnpj.replaceAll("\\D", "");
+            String email = request.getParameter("email");
+            email = (email == null) ? "" : email.trim().toLowerCase();
+            String telefone = request.getParameter("telefone");
+            telefone = (telefone == null) ? "" : telefone.trim();
             String senha = request.getParameter("senha");
             if (senha == null) senha = "";
-            
-            int enderecoId = inteiro(request.getParameter("enderecoId"));
-            String cep = digitos(request.getParameter("cep"));
-            String logradouro = texto(request.getParameter("logradouro"));
-            String complemento = texto(request.getParameter("complemento"));
-            String cidade = texto(request.getParameter("cidade"));
-            String estado = texto(request.getParameter("estado")).toUpperCase();
+
+            String enderecoIdStr = request.getParameter("enderecoId");
+            int enderecoId = (enderecoIdStr == null || enderecoIdStr.isBlank()) ? 0 : Integer.parseInt(enderecoIdStr.trim());
+            String cep = request.getParameter("cep");
+            cep = (cep == null) ? "" : cep.replaceAll("\\D", "");
+            String logradouro = request.getParameter("logradouro");
+            logradouro = (logradouro == null) ? "" : logradouro.trim();
+            String complemento = request.getParameter("complemento");
+            complemento = (complemento == null) ? "" : complemento.trim();
+            String cidade = request.getParameter("cidade");
+            cidade = (cidade == null) ? "" : cidade.trim();
+            String estado = request.getParameter("estado");
+            estado = (estado == null) ? "" : estado.trim().toUpperCase();
                 
             boolean enderecoPreenchido = !cep.isEmpty() || !logradouro.isEmpty()
                 || !complemento.isEmpty() || !cidade.isEmpty() || !estado.isEmpty();

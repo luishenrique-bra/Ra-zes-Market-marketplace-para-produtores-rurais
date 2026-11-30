@@ -25,7 +25,7 @@ public class EnderecoListar extends HttpServlet {
             EnderecoDAO dao = new EnderecoDAO();
             request.setAttribute("lista", dao.listarPorUsuario(usuarioId));
             request.setAttribute("usuarioId", usuarioId);
-            request.getRequestDispatcher("/cadastros/endereco/enderecoListar.jsp").forward(request, response);
+            request.getRequestDispatcher("/cadastros/endereco/endereco.jsp").forward(request, response);
         } catch (Exception ex) {
             System.out.println("Problema no Servlet Listar Endereço! Erro:" + ex.getMessage());
             ex.printStackTrace();

@@ -19,7 +19,7 @@ public class PedidoListar extends HttpServlet {
         try {
             GenericDAO dao = new PedidoDAO();
             request.setAttribute("lista", dao.listar());
-            request.getRequestDispatcher("/cadastros/pedido/pedidoListar.jsp").forward(request, response);
+            request.getRequestDispatcher("/cadastros/pedido/pedido.jsp").forward(request, response);
         } catch (Exception ex) {
             System.out.println("Problema no Servlet Listar Pedido! Erro: " + ex.getMessage());
             ex.printStackTrace();

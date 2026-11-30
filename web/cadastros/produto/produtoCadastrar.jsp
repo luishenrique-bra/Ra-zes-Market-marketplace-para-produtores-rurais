@@ -22,6 +22,17 @@
                                value="${produto.id}" readonly="readonly"/>
                     </div>
                     <div class="form-group">
+                        <label for="produtorId">Produtor</label>
+                        <select class="form-control" name="produtorId" id="produtorId">
+                            <option value="">Selecione o produtor</option>
+                            <c:forEach var="prt" items="${produtores}">
+                                <option value="${prt.id}" ${prt.id == produto.produtorId ? 'selected' : ''}>
+                                    <c:out value="${prt.nome}"/> - <c:out value="${prt.nomePropriedade}"/>
+                                </option>
+                            </c:forEach>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <label>Nome</label>
                         <input class="form-control" type="text" name="nome" id="nome" 
                                value="<c:out value='${produto.nome}'/>" maxlength="100"
@@ -59,8 +70,9 @@
     var CTX = '${pageContext.request.contextPath}';
 
     var MENSAGENS = {
-        '3':  {titulo: 'Informe o nome do produto!', campo: '#nome'},
-        '4':  {titulo: 'Informe o peso do produto!', campo: '#peso'},
+        '2':  {titulo: 'Selecione o produtor!', campo: '#produtorId'},
+        '3':  {titulo: 'Preencha todos os campos!', campo: '#nome'},
+        '4':  {titulo: 'Peso, preço ou estoque inválido!', campo: '#peso'},
         '5':  {titulo: 'O peso deve ser maior que zero!', campo: '#peso'},
         '6':  {titulo: 'Informe o preço do produto!', campo: '#preco'},
         '7':  {titulo: 'O preço deve ser maior que zero!', campo: '#preco'},
@@ -151,7 +163,9 @@
         var preco = parseFloat($('#preco').val().replace(',', '.'));
         var qtdeEstoque = parseInt($('#qtdeEstoque').val());
 
-        if ($('#nome').val().trim() === '') {
+        if ($('#produtorId').val() === '') {
+            aviso('Selecione o produtor!', '#produtorId');
+        } else if ($('#nome').val().trim() === '') {
             aviso('Informe o nome do produto!', '#nome');
         } else if ($('#peso').val().trim() === '' || pesoQuilos <= 0) {
             aviso('Informe um peso válido!', '#peso');
@@ -170,6 +184,7 @@
             url: CTX + '/ProdutoCadastrar',
             data: {
                 id: $('#id').val(),
+                produtorId: $('#produtorId').val(),
                 nome: $('#nome').val().trim(),
                 peso: obterPesoEmQuilos(),
                 preco: $('#preco').val(),

@@ -15,10 +15,6 @@ import javax.servlet.http.HttpServletResponse;
 
 @WebServlet(name = "PedidoCadastrar", urlPatterns = {"/PedidoCadastrar"})
 public class PedidoCadastrar extends HttpServlet {
-    
-    private static int lerInt(String s) {
-        return (s == null || s.isBlank()) ? 0 : Integer.parseInt(s.trim());
-    }
 
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
@@ -30,9 +26,11 @@ public class PedidoCadastrar extends HttpServlet {
             ProdutoDAO produtoDao = new ProdutoDAO();
             
             // Trata o Consumidor da Sessão (se nulo, usa ID 1 como fallback para testes)
-            Integer consumidorId = (Integer) request.getSession().getAttribute("usuarioId");
-            if (consumidorId == null || consumidorId == 0) {
-                consumidorId = 1;
+            String consumidorIdStr = request.getParameter("consumidorId");
+            int consumidorId = (consumidorIdStr == null || consumidorIdStr.isBlank()) ? 0 : Integer.parseInt(consumidorIdStr.trim());
+            if (consumidorId <= 0) {
+                response.getWriter().write("2");
+                return;
             }
 
             String[] produtos = request.getParameterValues("produtoId");
@@ -44,13 +42,14 @@ public class PedidoCadastrar extends HttpServlet {
             }
             
             Pedido oPedido = new Pedido();
-            oPedido.setId(lerInt(request.getParameter("id")));
+            String idStr = request.getParameter("id");
+            oPedido.setId((idStr == null || idStr.isBlank()) ? 0 : Integer.parseInt(idStr.trim()));
             oPedido.setConsumidorId(consumidorId);
 
             // Preenchimento dos itens do pedido com consulta ao preço unitário
             for (int i = 0; i < produtos.length; i++) {
-                int produtoId = lerInt(produtos[i]);
-                int quantidade = lerInt(quantidades[i]);
+                int produtoId = produtos[i].isBlank() ? 0 : Integer.parseInt(produtos[i].trim());
+                int quantidade = quantidades[i].isBlank() ? 0 : Integer.parseInt(quantidades[i].trim());
                 if (produtoId <= 0 || quantidade <= 0) {
                     response.getWriter().write("4");
                     return;

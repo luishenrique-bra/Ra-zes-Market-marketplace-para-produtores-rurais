@@ -15,13 +15,6 @@ import javax.servlet.http.HttpServletResponse;
 
 @WebServlet(name = "EnderecoCadastrar", urlPatterns = {"/EnderecoCadastrar"})
 public class EnderecoCadastrar extends HttpServlet {
-
-    private static int lerInt(String s) {
-        return (s == null || s.isBlank()) ? 0 : Integer.parseInt(s.trim());
-    }
-    private static String texto(String s) {
-        return (s == null) ? "" : s.trim();
-    }
     
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
@@ -30,15 +23,25 @@ public class EnderecoCadastrar extends HttpServlet {
         try {
             EnderecoDAO dao = new EnderecoDAO();
 
-            int id = lerInt(request.getParameter("id"));
-            int usuarioId = lerInt(request.getParameter("usuarioId"));
-            String cidade = texto(request.getParameter("cidade"));
-            String estado = texto(request.getParameter("estado")).toUpperCase();
-            String logradouro = texto(request.getParameter("logradouro"));
-            int numero = lerInt(request.getParameter("numero"));
-            String bairro = texto(request.getParameter("bairro"));
-            String cep = texto(request.getParameter("cep")).replaceAll("\\D", "");
-            String complemento = texto(request.getParameter("complemento"));
+            String idStr = request.getParameter("id");
+            int id = (idStr == null || idStr.isBlank()) ? 0 : Integer.parseInt(idStr.trim());
+            String usuarioIdStr = request.getParameter("usuarioId");
+            int usuarioId = (usuarioIdStr == null || usuarioIdStr.isBlank()) ? 0 : Integer.parseInt(usuarioIdStr.trim());
+            String cidade = request.getParameter("cidade");
+            cidade = (cidade == null) ? "" : cidade.trim();
+            String estado = request.getParameter("estado");
+            estado = (estado == null) ? "" : estado.trim().toUpperCase();
+            String logradouro = request.getParameter("logradouro");
+            logradouro = (logradouro == null) ? "" : logradouro.trim();
+            String numeroStr = request.getParameter("numero");
+            numeroStr = (numeroStr == null) ? "" : numeroStr.replaceAll("\\D", "");
+            int numero = (numeroStr.isEmpty() || numeroStr.length() > 9) ? 0 : Integer.parseInt(numeroStr);
+            String bairro = request.getParameter("bairro");
+            bairro = (bairro == null) ? "" : bairro.trim();
+            String cep = request.getParameter("cep");
+            cep = (cep == null) ? "" : cep.replaceAll("\\D", "");
+            String complemento = request.getParameter("complemento");
+            complemento = (complemento == null) ? "" : complemento.trim();
 
             if (usuarioId == 0) {
                 response.getWriter().write("2");

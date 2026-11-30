@@ -40,7 +40,7 @@
                     </div>
                     <div class="form-group">
                         <label>Telefone</label> 
-                        <input class="form-control" type="telefone" name="telefone" id="telefone"
+                        <input class="form-control" type="tel" name="telefone" id="telefone"
                                value="${usuario.telefone}" size="100" maxlength="100"/>
                     </div>
                     <div class="form-group">
@@ -271,8 +271,7 @@
                 id: $('#id').val(),
                 nome: $('#nome').val().toUpperCase(),
                 cpf: $('#cpf').unmask().val(),
-                datanascimento: $('#datanascimento').val(),
-                salario: $('#salario').val(),
+                telefone: $('#telefone').val(),
                 email: $('#email').val().trim().toLowerCase(),
                 senha: $('#senha').val()
             },

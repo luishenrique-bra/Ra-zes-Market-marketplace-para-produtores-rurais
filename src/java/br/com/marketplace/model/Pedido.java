@@ -4,6 +4,7 @@
  */
 package br.com.marketplace.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -19,10 +20,12 @@ public class Pedido {
     private String motivoCancelamento;
     private LocalDateTime dataCancelamento;
     private List<ItemPedido> itens = new ArrayList<>();
+    private String consumidorNome = "";
+    private BigDecimal total = BigDecimal.ZERO;
     
     // Cancela antes do envio
     public boolean isCancelavel() {
-        return status == StatusPedido.CRIADO || status == StatusPedido.PAGO;
+        return status == StatusPedido.CRIADO || status == StatusPedido.CRIADO;
     }
     
     public void cancelar(String motivo) {
@@ -121,5 +124,21 @@ public class Pedido {
     
     public void setItens(List<ItemPedido> itens) {
         this.itens = itens;
+    }
+    
+    public String getConsumidorNome() { 
+        return consumidorNome; 
+    }
+    
+    public void setConsumidorNome(String consumidorNome) { 
+        this.consumidorNome = consumidorNome; 
+    }
+    
+    public BigDecimal getTotal() { 
+        return total; 
+    }
+    
+    public void setTotal(BigDecimal total) { 
+        this.total = total; 
     }
 }

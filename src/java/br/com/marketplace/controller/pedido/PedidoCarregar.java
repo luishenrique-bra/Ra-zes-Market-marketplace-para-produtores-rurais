@@ -32,6 +32,7 @@ public class PedidoCarregar extends HttpServlet {
             
             request.setAttribute("pedido", oPedido);
             request.setAttribute("produtos", produtoDao.listar());
+            request.setAttribute("consumidores", new br.com.marketplace.dao.ConsumidorDAO().listar());
             
             request.getRequestDispatcher("/cadastros/pedido/pedidoCadastrar.jsp").forward(request, response);
         } catch(Exception ex){

@@ -6,6 +6,7 @@ package br.com.marketplace.controller.produto;
 
 import br.com.marketplace.dao.GenericDAO;
 import br.com.marketplace.dao.ProdutoDAO;
+import br.com.marketplace.dao.ProdutorDAO;
 import br.com.marketplace.model.Produto;
 import java.io.IOException;
 import javax.servlet.ServletException;
@@ -31,6 +32,7 @@ public class ProdutoCarregar extends HttpServlet {
                 return;
             }
             request.setAttribute("produto", oProduto);
+            request.setAttribute("produtores", new ProdutorDAO().listar());
             request.getRequestDispatcher("/cadastros/produto/produtoCadastrar.jsp").forward(request, response);
         } catch(Exception ex){
             System.out.println("Problema no Servelet carregar Produto! Erro: " + ex.getMessage());

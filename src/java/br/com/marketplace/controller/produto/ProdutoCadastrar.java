@@ -15,53 +15,49 @@ import javax.servlet.http.HttpServletResponse;
 
 @WebServlet(name = "ProdutoCadastrar", urlPatterns = {"/ProdutoCadastrar"})
 public class ProdutoCadastrar extends HttpServlet {
-    
-    private static String texto(String s) {
-        return (s == null) ? "" : s.trim();
-    }
-    private static int lerId(String s) {
-        String d = (s == null) ? "" : s.replaceAll("\\D", "");
-        return (d.isEmpty() || d.length() > 9) ? 0 : Integer.parseInt(d);
-    }
-    private static double lerPreco(String s) {
-        String t = s.trim();
-        if (t.contains(",")) {
-            t = t.replace(".", "").replace(",", ".");
-        }
-        return Double.parseDouble(t);
-    }
-    private static double lerPeso(String s) {
-        if (s == null) return 0.0;
-        String t = s.trim().toLowerCase();
-        double multiplicador = 1.0;
-        if (t.endsWith("g") && !t.endsWith("kg")) {
-            multiplicador = 0.001;
-        }        
-        t = t.replaceAll("[a-zA-Z]", "").trim();
-        if (t.contains(",")) {
-            t = t.replace(".", "").replace(",", ".");
-        }
-        return Double.parseDouble(t) * multiplicador;
-    }
 
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
         response.setContentType("text/plain;charset=iso-8859-1");
         try {
-            int id = lerId(request.getParameter("id"));
-            String nome = texto(request.getParameter("nome"));
-            String precoTexto = texto(request.getParameter("preco"));
-            String pesoTexto = texto(request.getParameter("peso"));
-            String estoqueTexto = texto(request.getParameter("qtdeEstoque"));
+            String idStr = request.getParameter("id");
+            int id = (idStr == null || idStr.isBlank()) ? 0 : Integer.parseInt(idStr.trim());
+            String produtorIdStr = request.getParameter("produtorId");
+            int produtorId = (produtorIdStr == null || produtorIdStr.isBlank()) ? 0 : Integer.parseInt(produtorIdStr.trim());
+            String nome = request.getParameter("nome");
+            nome = (nome == null) ? "" : nome.trim();
+            String precoTexto = request.getParameter("preco");
+            precoTexto = (precoTexto == null) ? "" : precoTexto.trim();
+            String pesoTexto = request.getParameter("peso");
+            pesoTexto = (pesoTexto == null) ? "" : pesoTexto.trim();
+            String estoqueTexto = request.getParameter("qtdeEstoque");
+            estoqueTexto = (estoqueTexto == null) ? "" : estoqueTexto.trim();
 
+            if (produtorId == 0) {
+                response.getWriter().write("2");
+                return;
+            }
+            
             if (nome.isEmpty() || precoTexto.isEmpty() || pesoTexto.isEmpty() || estoqueTexto.isEmpty()) {
                 response.getWriter().write("3");
                 return;
             }
 
-            double preco = lerPreco(precoTexto);
-            double peso = lerPeso(pesoTexto);
+            String precoStr = precoTexto;
+            if (precoStr.contains(",")) {
+                precoStr = precoStr.replace(".", "").replace(",", ".");
+            }
+            double preco = Double.parseDouble(precoStr);
+
+            String pesoStr = pesoTexto.toLowerCase();
+            double multiplicador = (pesoStr.endsWith("g") && !pesoStr.endsWith("kg")) ? 0.001 : 1.0;
+            pesoStr = pesoStr.replaceAll("[a-zA-Z]", "").trim();
+            if (pesoStr.contains(",")) {
+                pesoStr = pesoStr.replace(".", "").replace(",", ".");
+            }
+            double peso = Double.parseDouble(pesoStr) * multiplicador;
+
             int qtdeEstoque = Integer.parseInt(estoqueTexto);
 
             if (!Double.isFinite(preco) || !Double.isFinite(peso)
@@ -72,6 +68,7 @@ public class ProdutoCadastrar extends HttpServlet {
 
             Produto oProduto = new Produto();
             oProduto.setId(id);
+            oProduto.setProdutorId(produtorId);
             oProduto.setNome(nome);
             oProduto.setPreco(preco);
             oProduto.setPeso(peso);

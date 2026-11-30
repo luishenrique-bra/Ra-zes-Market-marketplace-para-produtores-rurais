@@ -37,7 +37,7 @@ public class EnderecoDAO implements GenericDAO{
     public Boolean inserir(Object objeto) {
         Endereco oEndereco = (Endereco) objeto;
         PreparedStatement stmt = null;
-        String sql = "insert into endereco (usuarioid, cidade, estado, logradouro, numero, bairro, cep, complemento) "
+        String sql = "insert into endereco (codigo_usuario, cidade, estado, logradouro, numero, bairro, cep, complemento) "
                 + "values (?,?,?,?,?,?,?,?)";  
         try {
             stmt = conexao.prepareStatement(sql);
@@ -134,7 +134,7 @@ public class EnderecoDAO implements GenericDAO{
             while (rs.next()) {
                 oEndereco = new Endereco();                
                 oEndereco.setId(rs.getInt("codigo"));
-                oEndereco.setUsuarioId(rs.getInt("usuarioId"));
+                oEndereco.setUsuarioId(rs.getInt("codigo_usuario"));
                 oEndereco.setCidade(rs.getString("cidade"));
                 oEndereco.setEstado(rs.getString("estado"));
                 oEndereco.setLogradouro(rs.getString("logradouro"));
@@ -167,7 +167,7 @@ public class EnderecoDAO implements GenericDAO{
             while (rs.next()) {                
                 Endereco oEndereco = new Endereco();
                 oEndereco.setId(rs.getInt("codigo"));
-                oEndereco.setUsuarioId(rs.getInt("usuarioId"));
+                oEndereco.setUsuarioId(rs.getInt("codigo_usuario"));
                 oEndereco.setCidade(rs.getString("cidade"));
                 oEndereco.setEstado(rs.getString("estado"));
                 oEndereco.setLogradouro(rs.getString("logradouro"));
@@ -187,14 +187,14 @@ public class EnderecoDAO implements GenericDAO{
 
     public List<Object> listarPorUsuario(int usuarioId) {
         List<Object> resultado = new ArrayList<>();
-        String sql = "select * from endereco where usuarioid=? order by codigo";
+        String sql = "select * from endereco where codigo_usuario=? order by codigo";
         try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
             stmt.setInt(1, usuarioId);
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     Endereco oEndereco = new Endereco();
                     oEndereco.setId(rs.getInt("codigo"));
-                    oEndereco.setUsuarioId(rs.getInt("usuarioId"));
+                    oEndereco.setUsuarioId(rs.getInt("codigo_usuario"));
                     oEndereco.setCidade(rs.getString("cidade"));
                     oEndereco.setEstado(rs.getString("estado"));
                     oEndereco.setLogradouro(rs.getString("logradouro"));
@@ -214,7 +214,7 @@ public class EnderecoDAO implements GenericDAO{
     }
     
     static void inserirComConexao(Connection c, Endereco e, int usuarioId) throws SQLException {
-        String sql = "insert into endereco (usuarioid, cidade, estado, logradouro, numero, bairro, cep, complemento) "
+        String sql = "insert into endereco (codigo_usuario, cidade, estado, logradouro, numero, bairro, cep, complemento) "
                 + "values (?,?,?,?,?,?,?,?)";
         try (PreparedStatement stmt = c.prepareStatement(sql)) {
             stmt.setInt(1, usuarioId);
@@ -231,7 +231,7 @@ public class EnderecoDAO implements GenericDAO{
     
     static void alterarComConexao(Connection c, Endereco e, int usuarioId) throws SQLException {
         String sql = "update endereco set cidade=?, estado=?, logradouro=?, numero=?, "
-                + "bairro=?, cep=?, complemento=? where codigo=? and usuarioId=?";
+                + "bairro=?, cep=?, complemento=? where codigo=? and codigo_usuario=?";
         try (PreparedStatement stmt = c.prepareStatement(sql)) {
             stmt.setString(1, e.getCidade());
             stmt.setString(2, e.getEstado());

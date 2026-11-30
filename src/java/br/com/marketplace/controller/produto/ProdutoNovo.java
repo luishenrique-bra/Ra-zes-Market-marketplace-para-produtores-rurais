@@ -4,6 +4,7 @@
  */
 package br.com.marketplace.controller.produto;
 
+import br.com.marketplace.dao.ProdutorDAO;
 import br.com.marketplace.model.Produto;
 import java.io.IOException;
 import javax.servlet.ServletException;
@@ -22,6 +23,7 @@ public class ProdutoNovo extends HttpServlet {
         try {
             Produto oProduto = new Produto();
             request.setAttribute("produto", oProduto);
+            request.setAttribute("produtores", new ProdutorDAO().listar());
             request.getRequestDispatcher("/cadastros/produto/produtoCadastrar.jsp").forward(request, response);
         } catch(Exception ex){
             System.out.println("Problema na Servelet Novo Produto! Erro: " + ex.getMessage());

@@ -23,7 +23,7 @@ public class UsuarioListar extends HttpServlet {
         try {
             GenericDAO dao = new UsuarioDAO();
             request.setAttribute("lista", dao.listar());
-            request.getRequestDispatcher("/cadastros/usuario/usuarioListar.jsp").forward(request, response);
+            request.getRequestDispatcher("/cadastros/usuario/usuario.jsp").forward(request, response);
         } catch (Exception ex) {
             System.out.println("Problema no Servlet Listar Usuário! Erro:" + ex.getMessage());
             ex.printStackTrace();

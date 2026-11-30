@@ -25,15 +25,6 @@ public class ConsumidorCadastrar extends HttpServlet {
     private static final Set<String> UFS = Set.of(
             "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA",
             "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO");
-
-    private static String texto(String s) {
-        return (s == null) ? "" : s.trim();
-    }
-
-    private static int inteiro(String s) {
-        String d = (s == null) ? "" : s.replaceAll("\\D", "");
-        return (d.isEmpty() || d.length() > 9) ? 0 : Integer.parseInt(d);
-    }
     
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
@@ -55,14 +46,23 @@ public class ConsumidorCadastrar extends HttpServlet {
             String dadosPagamento = request.getParameter("dadosPagamento");
             dadosPagamento = (dadosPagamento == null) ? "" : dadosPagamento.trim();
             
-            int enderecoId = inteiro(request.getParameter("enderecoId"));
-            String cep = texto(request.getParameter("cep")).replaceAll("\\D", "");
-            String logradouro = texto(request.getParameter("logradouro"));
-            int numero = inteiro(request.getParameter("numero"));
-            String complemento = texto(request.getParameter("complemento"));
-            String bairro = texto(request.getParameter("bairro"));
-            String cidade = texto(request.getParameter("cidade"));
-            String estado = texto(request.getParameter("estado")).toUpperCase();
+            String enderecoIdStr = request.getParameter("enderecoId");
+            int enderecoId = (enderecoIdStr == null || enderecoIdStr.isBlank()) ? 0 : Integer.parseInt(enderecoIdStr.trim());
+            String cep = request.getParameter("cep");
+            cep = (cep == null) ? "" : cep.replaceAll("\\D", "");
+            String logradouro = request.getParameter("logradouro");
+            logradouro = (logradouro == null) ? "" : logradouro.trim();
+            String numeroStr = request.getParameter("numero");
+            numeroStr = (numeroStr == null) ? "" : numeroStr.replaceAll("\\D", "");
+            int numero = (numeroStr.isEmpty() || numeroStr.length() > 9) ? 0 : Integer.parseInt(numeroStr);
+            String complemento = request.getParameter("complemento");
+            complemento = (complemento == null) ? "" : complemento.trim();
+            String bairro = request.getParameter("bairro");
+            bairro = (bairro == null) ? "" : bairro.trim();
+            String cidade = request.getParameter("cidade");
+            cidade = (cidade == null) ? "" : cidade.trim();
+            String estado = request.getParameter("estado");
+            estado = (estado == null) ? "" : estado.trim().toUpperCase();
                 
             boolean enderecoPreenchido = !cep.isEmpty() || !logradouro.isEmpty() || numero != 0
                 || !complemento.isEmpty() || !bairro.isEmpty() || !cidade.isEmpty()

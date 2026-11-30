@@ -23,7 +23,7 @@ public class ProdutoListar extends HttpServlet {
         try {
             GenericDAO dao = new ProdutoDAO();
             request.setAttribute("lista", dao.listar());
-            request.getRequestDispatcher("/cadastros/produto/produtoListar.jsp").forward(request, response);
+            request.getRequestDispatcher("/cadastros/produto/produto.jsp").forward(request, response);
         } catch (Exception ex) {
             System.out.println("Problema no Servlet Listar Produto! Erro:" + ex.getMessage());
             ex.printStackTrace();

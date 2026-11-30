@@ -36,13 +36,14 @@ public class ProdutoDAO implements GenericDAO {
     @Override
     public Boolean inserir(Object objeto) {
         Produto oProduto = (Produto) objeto;
-        String sql = "insert into produto (nome, preco, peso, qtdeestoque) "
-                + "values (?,?,?,?)";  
+        String sql = "insert into produto (codigo_produtor, nome, preco, peso, qtdeestoque) "
+                + "values (?,?,?,?,?)";  
         try (PreparedStatement stmt = conexao.prepareStatement(sql)){
-            stmt.setString(1, oProduto.getNome());        
-            stmt.setDouble(2, oProduto.getPreco());
-            stmt.setDouble(3, oProduto.getPeso());
-            stmt.setInt(4, oProduto.getQtdeEstoque());
+            stmt.setInt(1, oProduto.getProdutorId());
+            stmt.setString(2, oProduto.getNome());        
+            stmt.setDouble(3, oProduto.getPreco());
+            stmt.setDouble(4, oProduto.getPeso());
+            stmt.setInt(5, oProduto.getQtdeEstoque());
             stmt.execute();
             conexao.commit();
             return true;
@@ -62,9 +63,10 @@ public class ProdutoDAO implements GenericDAO {
     @Override
     public Boolean alterar(Object objeto) {
         Produto oProduto = (Produto) objeto;
-        String sql = "update produto set nome=?, preco=?, peso=?, qtdeestoque=? where codigo=?";
+        String sql = "update produto set codigo_produtor=?, nome=?, preco=?, peso=?, qtdeestoque=? where codigo=?";
         try (PreparedStatement stmt = conexao.prepareStatement(sql)){
             int i = 1;
+            stmt.setInt(i++, oProduto.getProdutorId());
             stmt.setString(i++, oProduto.getNome());
             stmt.setDouble(i++, oProduto.getPreco());
             stmt.setDouble(i++, oProduto.getPeso());
@@ -120,6 +122,7 @@ public class ProdutoDAO implements GenericDAO {
             while (rs.next()) {
                 oProduto = new Produto();                
                 oProduto.setId(rs.getInt("codigo"));
+                oProduto.setProdutorId(rs.getInt("codigo_produtor"));
                 oProduto.setNome(rs.getString("nome"));
                 oProduto.setPreco(rs.getDouble("preco"));
                 oProduto.setPeso(rs.getDouble("peso"));
@@ -140,7 +143,11 @@ public class ProdutoDAO implements GenericDAO {
     @Override
     public List<Object> listar() {
         List<Object> resultado = new ArrayList<>();
-        String sql = "Select * from produto order by codigo";
+        String sql = "select produto.*, usuario.nome as produtor_nome, produtor.nomepropriedade "
+                   + "from produto produto "
+                   + "join produtor produtor on produtor.codigo = produto.codigo_produtor "
+                   + "join usuario usuario on usuario.codigo = produtor.codigo "
+                   + "order by produto.codigo";
 
         try (PreparedStatement stmt = conexao.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) 
@@ -149,10 +156,13 @@ public class ProdutoDAO implements GenericDAO {
             while (rs.next()) {                
                 Produto oProduto = new Produto();
                 oProduto.setId(rs.getInt("codigo"));
+                oProduto.setProdutorId(rs.getInt("codigo_produtor"));
                 oProduto.setNome(rs.getString("nome"));
                 oProduto.setPreco(rs.getDouble("preco"));
                 oProduto.setPeso(rs.getDouble("peso"));
                 oProduto.setQtdeEstoque(rs.getInt("qtdeestoque"));
+                oProduto.setProdutorNome(rs.getString("produtor_nome"));
+                oProduto.setNomePropriedade(rs.getString("nomepropriedade"));
                 resultado.add(oProduto);
             }
         } catch (SQLException ex) {
@@ -176,7 +186,7 @@ public class ProdutoDAO implements GenericDAO {
     }
     
     public boolean emUsoEmPedidos(int produtoId) {
-        String sql = "select count(*) from itempedido where produtoid = ?";
+        String sql = "select count(*) from itempedido where codigo_produto = ?";
         try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
             stmt.setInt(1, produtoId);
             try (ResultSet rs = stmt.executeQuery()) {

@@ -4,6 +4,7 @@
  */
 package br.com.marketplace.controller.pedido;
 
+import br.com.marketplace.dao.ConsumidorDAO;
 import br.com.marketplace.dao.ProdutoDAO;
 import br.com.marketplace.model.Pedido;
 import java.io.IOException;
@@ -27,6 +28,7 @@ public class PedidoNovo extends HttpServlet {
             request.setAttribute("pedido", oPedido);
             // Envia a lista de produtos cadastrados para o <select> do formulário
             request.setAttribute("produtos", produtoDao.listar());
+            request.setAttribute("consumidores", new ConsumidorDAO().listar());
             
             request.getRequestDispatcher("/cadastros/pedido/pedidoCadastrar.jsp").forward(request, response);
         } catch(Exception ex){

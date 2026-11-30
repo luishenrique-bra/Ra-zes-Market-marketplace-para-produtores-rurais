@@ -5,10 +5,10 @@
 <jsp:include page="/menu.jsp"/>
 
 <div class="container-fluid">
-    <h1 class="h3 mb-2 text-gray-800">Pedidos</h1>
-    <p class="mb-4">Cadastro de Pedidos</p>
+    <h1 class="h3 mb-2 text-gray-800">Produtos</h1>
+    <p class="mb-4">Cadastro de Produtos</p>
 
-    <a class="btn btn-success mb-4" href="${pageContext.request.contextPath}/PedidoNovo">
+    <a class="btn btn-success mb-4" href="${pageContext.request.contextPath}/ProdutoNovo">
         <i class="fas fa-sticky-note"></i>
         <strong>Novo</strong>
     </a>
@@ -19,51 +19,41 @@
                 <thead>
                     <tr>
                         <th>Id</th>
-                        <th>Data</th>
-                        <th>Status</th>
-                        <th>Motivo Cancelamento</th>
-                        <th>Data Cancelamento</th>
-                        <th class="text-center">Itens</th>
-                        <th class="text-center">Alterar</th>
-                        <th class="text-center">Excluir</th>
+                        <th>Nome</th>
+                        <th>Produtor</th>
+                        <th>Peso</th>
+                        <th>Preço</th>
+                        <th>Quantidade Estoque</th>
+                        <th>Alterar</th>
+                        <th>Excluir</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <c:forEach var="pedido" items="${lista}">
+                    <c:forEach var="produto" items="${lista}">
                         <tr>
-                            <td align="right">${pedido.id}</td>
-                            <td align="left">
+                            <td align="right">${produto.id}</td>
+                            <td><c:out value="${produto.nome}"/></td>
+                            <td><c:out value="${produto.produtorNome}"/> <small>(<c:out value="${produto.nomePropriedade}"/>)</small></td>
+                            <td align="center">
                                 <c:choose>
-                                    <c:when test="${not empty pedido.dataPedido}">
-                                        <fmt:formatDate value="${pedido.dataPedidoDate}" pattern="dd/MM/yyyy HH:mm"/>
+                                    <c:when test="${produto.peso > 0 && produto.peso < 1}">
+                                        <fmt:formatNumber value="${produto.peso * 1000}" maxFractionDigits="0"/>g
                                     </c:when>
-                                    <c:otherwise>-</c:otherwise>
+        
+                                    <c:when test="${produto.peso >= 1}">
+                                        <fmt:formatNumber value="${produto.peso}" maxFractionDigits="2"/>kg
+                                    </c:when>
                                 </c:choose>
                             </td>
-                            <td align="left">${pedido.status}</td>
-                            <td align="left">
-                                <c:if test="${pedido.status == 'CANCELADO'}">
-                                    <c:out value="${pedido.motivoCancelamento}"/>
-                                </c:if>
-                            </td>
-                            <td align="left">
-                                <c:if test="${pedido.status == 'CANCELADO' && not empty pedido.dataCancelamento}">
-                                    <fmt:formatDate value="${pedido.dataCancelamentoDate}" pattern="dd/MM/yyyy HH:mm"/>
-                                </c:if>
-                            </td>
-                            <td align="center">
-                                <a class="btn btn-sm btn-info"
-                                    href="${pageContext.request.contextPath}/PedidoItensListar?pedidoId=${pedido.id}">
-                                    <i class="fas fa-list"></i> Itens
-                                </a>
-                            </td>
+                            <td><c:out value="${produto.preco}"/></td>
+                            <td><c:out value="${produto.qtdeEstoque}"/></td>
                             <td align="center">
                                 <a class="btn btn-sm btn-primary"
-                                   href="${pageContext.request.contextPath}/PedidoCarregar?id=${pedido.id}">Alterar</a>
+                                   href="${pageContext.request.contextPath}/ProdutoCarregar?id=${produto.id}">Alterar</a>
                             </td>
                             <td align="center">
                                 <button type="button" class="btn btn-sm btn-danger"
-                                        onclick="deletar(${pedido.id})">Excluir</button>
+                                        onclick="deletar(${produto.id})">Excluir</button>
                             </td>
                         </tr>
                     </c:forEach>
@@ -72,7 +62,6 @@
         </div>
     </div>
 </div>
-
 <script>
     $(document).ready(function () {
         $('#datatable').DataTable({
@@ -104,7 +93,7 @@
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
             cancelButtonColor: '#d33',
-            confirmButtonText: 'Sim, apague o pedido!',
+            confirmButtonText: 'Sim, apague o produto!',
             cancelButtonText: 'Cancelar'
         }).then((result) => {
             if (!result.isConfirmed) {
@@ -112,7 +101,7 @@
             }
             $.ajax({
                 type: 'post',
-                url: '${pageContext.request.contextPath}/PedidoExcluir',
+                url: '${pageContext.request.contextPath}/ProdutoExcluir',
                 data: { id: id },
                 success: function (data) {
                     var ok = (String(data).trim() === '1');
@@ -120,20 +109,19 @@
                         position: 'center',
                         icon: ok ? 'success' : 'error',
                         title: ok ? 'Sucesso' : 'Erro',
-                        text: ok ? 'Pedido excluído com sucesso!'
-                                 : 'Não foi possível excluir o pedido!',
+                        text: ok ? 'Produto excluído com sucesso!'
+                                 : 'Não foi possível excluir o produto!',
                         showConfirmButton: false,
                         timer: 2000
                     }).then(function () {
-                        window.location.href = '${pageContext.request.contextPath}/PedidoListar';
+                        window.location.href = '${pageContext.request.contextPath}/ProdutoListar';
                     });
                 },
                 error: function () {
-                    window.location.href = '${pageContext.request.contextPath}/PedidoListar';
+                    window.location.href = '${pageContext.request.contextPath}/ProdutoListar';
                 }
             });
         });
     }
 </script>
-
 <jsp:include page="/footer.jsp"/>

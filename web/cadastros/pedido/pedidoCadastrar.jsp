@@ -22,15 +22,22 @@
                         <input class="form-control" type="text" name="id" id="id"
                                value="${pedido.id}" readonly="readonly"/>
                     </div>
-                    
-                    <!-- Campo de Data preenchido com a data atual -->
+                    <div class="form-group">
+                        <label for="consumidorId">Consumidor</label>
+                        <select class="form-control" name="consumidorId" id="consumidorId" ${pedido.id != 0 ? 'disabled="disabled"' : ''}>
+                            <option value="">Selecione o consumidor</option>
+                            <c:forEach var="cons" items="${consumidores}">
+                                <option value="${cons.id}" ${cons.id == pedido.consumidorId ? 'selected' : ''}>
+                                    <c:out value="${cons.nome}"/>
+                                </option>
+                            </c:forEach>
+                        </select>
+                    </div>
                     <div class="form-group">
                         <label>Data</label>
                         <input class="form-control" type="date" name="dataPedido" id="dataPedido" readonly="readonly"
                                 value="<fmt:formatDate value='${pedido.dataPedidoDate}' pattern='yyyy-MM-dd'/>"/>
                     </div>
-                    
-                    <!-- O Status só aparece caso o pedido já exista -->
                     <c:if test="${pedido.id != 0}">
                         <div class="form-group">
                             <label>Status</label>
@@ -38,7 +45,6 @@
                                    value="<c:out value='${pedido.status}'/>" readonly="readonly"/>
                         </div>
                     </c:if>
-
                     <c:if test="${pedido.status == 'CANCELADO'}">
                         <div class="form-group">
                             <label>Motivo do Cancelamento</label>
@@ -51,8 +57,6 @@
                                    value="<fmt:formatDate value='${pedido.dataCancelamentoDate}' pattern='dd/MM/yyyy HH:mm'/>" readonly="readonly"/>
                         </div>
                     </c:if>
-
-                    <!-- Secção dos Itens do Pedido com adição dinâmica de produtos -->
                     <div class="form-group">
                         <label><strong>Itens do Pedido</strong></label>
                         <table class="table table-bordered table-dark" id="tabelaItens">
@@ -92,15 +96,12 @@
                             <i class="fas fa-plus"></i> Adicionar Produto
                         </button>
                     </div>
-
-                    <!-- Template oculto de opções de produtos para o JavaScript clonar -->
                     <select id="templateProdutos" style="display: none;">
                         <option value="">Selecione um produto...</option>
                         <c:forEach var="prod" items="${produtos}">
                             <option value="${prod.id}">${prod.nome}</option>
                         </c:forEach>
                     </select>
-
                     <div class="form-group mt-4">
                         <button class="btn btn-success" type="button" id="salvar" onclick="validarCampos()">
                             Salvar Pedido
@@ -156,6 +157,10 @@
 
     function validarCampos() {
         var qtdItens = $('#tabelaItens tbody tr').length;
+        if ($('#consumidorId').val() === '') {
+            aviso('Selecione o consumidor!');
+            return;
+        }
         if (qtdItens === 0) {
             aviso('Adicione pelo menos um produto ao pedido!');
             return;
@@ -195,6 +200,7 @@
             url: CTX + '/PedidoCadastrar',
             data: {
                 id: $('#id').val(),
+                consumidorId: $('#consumidorId').val(),
                 dataPedido: $('#dataPedido').val(),
                 produtoId: produtoIds,
                 quantidade: quantidades

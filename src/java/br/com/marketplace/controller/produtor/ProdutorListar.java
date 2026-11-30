@@ -23,7 +23,7 @@ public class ProdutorListar extends HttpServlet {
         try {
             GenericDAO dao = new ProdutorDAO();
             request.setAttribute("lista", dao.listar());
-            request.getRequestDispatcher("/cadastros/produtor/produtorListar.jsp").forward(request, response);
+            request.getRequestDispatcher("/cadastros/produtor/produtor.jsp").forward(request, response);
         } catch (Exception ex) {
             System.out.println("Problema no Servlet Listar Produtor! Erro:" + ex.getMessage());
             ex.printStackTrace();

@@ -23,7 +23,7 @@ public class ConsumidorListar extends HttpServlet {
         try {
             GenericDAO dao = new ConsumidorDAO();
             request.setAttribute("lista", dao.listar());
-            request.getRequestDispatcher("/cadastros/consumidor/consumidorListar.jsp").forward(request, response);
+            request.getRequestDispatcher("/cadastros/consumidor/consumidor.jsp").forward(request, response);
         } catch (Exception ex) {
             System.out.println("Problema no Servlet Listar Consumidor! Erro:" + ex.getMessage());
             ex.printStackTrace();

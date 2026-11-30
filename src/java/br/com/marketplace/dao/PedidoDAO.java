@@ -2,6 +2,7 @@ package br.com.marketplace.dao;
 
 import br.com.marketplace.model.ItemPedido;
 import br.com.marketplace.model.Pedido;
+import br.com.marketplace.model.StatusPedido;
 import br.com.marketplace.utils.SingleConnection;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -54,8 +55,8 @@ public class PedidoDAO implements GenericDAO {
         erroProdutoId = 0;
         erroDisponivel = 0;
         
-        String sqlPedido = "insert into pedido (consumidorid, datapedido, status) values (?,?,?) returning codigo";
-        String sqlItem = "insert into itempedido (pedidoid, produtoid, quantidade, precounitario) values (?,?,?,?)";
+        String sqlPedido = "insert into pedido (codigo_consumidor, datapedido, status) values (?,?,?) returning codigo";
+        String sqlItem = "insert into itempedido (codigo_pedido, codigo_produto, quantidade, precounitario) values (?,?,?,?)";
         
         try (PreparedStatement stmt = conexao.prepareStatement(sqlPedido)) {
             LocalDateTime data = (oPedido.getDataPedido() == null) ? LocalDateTime.now() : oPedido.getDataPedido();
@@ -113,8 +114,8 @@ public class PedidoDAO implements GenericDAO {
         erroDisponivel = 0;
 
         String sqlPedido = "update pedido set datapedido=datapedido where codigo=? and status <> 'CANCELADO'";
-        String sqlApagaItens = "delete from itempedido where pedidoid=?";
-        String sqlItem = "insert into itempedido (pedidoid, produtoid, quantidade, precounitario) values (?,?,?,?)";
+        String sqlApagaItens = "delete from itempedido where codigo_pedido=?";
+        String sqlItem = "insert into itempedido (codigo_pedido, codigo_produto, quantidade, precounitario) values (?,?,?,?)";
 
         try {
             
@@ -183,10 +184,10 @@ public class PedidoDAO implements GenericDAO {
     
     @Override
     public Object carregar(int numero) {
-        String sqlPedido = "select codigo, consumidorid, datapedido, status, motivocancelamento, datacancelamento "
+        String sqlPedido = "select codigo, codigo_consumidor, datapedido, status, motivocancelamento, datacancelamento "
             + "from pedido where codigo=?";
-        String sqlItens = "select codigo, pedidoid, produtoid, quantidade, precounitario "
-            + "from itempedido where pedidoid=? order by codigo";
+        String sqlItens = "select codigo, codigo_pedido, codigo_produto, quantidade, precounitario "
+            + "from itempedido where codigo_pedido=? order by codigo";
         Pedido oPedido = null;
         
         try (PreparedStatement stmt = conexao.prepareStatement(sqlPedido)) {
@@ -204,8 +205,8 @@ public class PedidoDAO implements GenericDAO {
                         while (rs.next()) {
                             ItemPedido oItem = new ItemPedido();
                             oItem.setId(rs.getInt("codigo"));
-                            oItem.setPedidoId(rs.getInt("pedidoid"));
-                            oItem.setProdutoId(rs.getInt("produtoid"));
+                            oItem.setPedidoId(rs.getInt("codigo_pedido"));
+                            oItem.setProdutoId(rs.getInt("codigo_produto"));
                             oItem.setQuantidade(rs.getInt("quantidade"));
                             oItem.setPrecoUnitario(rs.getBigDecimal("precounitario"));
                             oPedido.getItens().add(oItem);
@@ -216,6 +217,7 @@ public class PedidoDAO implements GenericDAO {
         } catch (SQLException ex) {
             System.out.println("Erro ao carregar pedido: " + ex.getMessage());
             ex.printStackTrace();
+            try { conexao.rollback(); } catch (SQLException ignored) {}
         }
         return oPedido;
     }
@@ -223,25 +225,66 @@ public class PedidoDAO implements GenericDAO {
     @Override
     public List<Object> listar() {
         List<Object> resultado = new ArrayList<>();
-        String sql = "select codigo, consumidorid, datapedido, status, motivocancelamento, datacancelamento "
-            + "from pedido order by codigo desc";
+        String sql = "select pedido.codigo, pedido.codigo_consumidor, pedido.datapedido, pedido.status, "
+                   + "pedido.motivocancelamento, pedido.datacancelamento, usuario.nome as consumidor_nome, "
+                   + "coalesce(sum(item.quantidade * item.precounitario), 0) as total "
+                   + "from pedido pedido "
+                   + "join usuario usuario on usuario.codigo = pedido.codigo_consumidor "
+                   + "left join itempedido item on item.codigo_pedido = pedido.codigo "
+                   + "group by pedido.codigo, usuario.nome "
+                   + "order by pedido.codigo desc";
 
         try (PreparedStatement stmt = conexao.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {                
-                resultado.add(montar(rs));
+                Pedido pedido = montar(rs);
+                pedido.setConsumidorNome(rs.getString("consumidor_nome"));
+                pedido.setTotal(rs.getBigDecimal("total"));
+                resultado.add(pedido);
             }
         } catch (SQLException ex) {
             System.out.println("Erro ao listar pedidos: " + ex.getMessage());
             ex.printStackTrace();
+            try { conexao.rollback(); } catch (SQLException ignored) {}
         }
         return resultado;
+    }
+    
+    public Boolean atualizarStatus(int id, StatusPedido novo, String motivo) {
+        Pedido pedido = (Pedido) carregar(id);
+        if (pedido == null) {
+            return false;
+        }
+        try {
+            if (novo == StatusPedido.CANCELADO) {
+                pedido.cancelar(motivo);
+                devolverEstoque(id);
+            } else if (pedido.getStatus().proximo() != novo) {
+                return false;
+            }
+            String sql = "update pedido set status=?, motivocancelamento=?, datacancelamento=? where codigo=?";
+            try (PreparedStatement st = conexao.prepareStatement(sql)) {
+                boolean cancelando = (novo == StatusPedido.CANCELADO);
+                st.setString(1, novo.name());
+                st.setString(2, cancelando ? motivo : null);
+                st.setTimestamp(3, cancelando ? Timestamp.valueOf(LocalDateTime.now()) : null);
+                st.setInt(4, id);
+                st.executeUpdate();
+            }
+            conexao.commit();
+            return true;
+        } catch (Exception ex) {
+            System.out.println("Erro ao atualizar status do pedido: " + ex.getMessage());
+            ex.printStackTrace();
+            try { conexao.rollback(); } catch (SQLException ignored) {}
+            return false;
+        }
     }
         
     private Pedido montar(ResultSet rs) throws SQLException {
         Pedido oPedido = new Pedido();
         oPedido.setId(rs.getInt("codigo"));
-        oPedido.setConsumidorId(rs.getInt("consumidorid"));
+        oPedido.setConsumidorId(rs.getInt("codigo_consumidor"));
         
         Timestamp tsData = rs.getTimestamp("datapedido");
         if (tsData != null) {
@@ -264,9 +307,9 @@ public class PedidoDAO implements GenericDAO {
     
     public List<ItemPedido> listarItens(int pedidoId) {
         List<ItemPedido> resultado = new ArrayList<>();
-        String sql = "select i.codigo, i.produtoid, p.nome, i.quantidade, i.precounitario "
-               + "from itempedido i join produto p on p.codigo = i.produtoid "
-               + "where i.pedidoid = ? order by i.codigo";
+        String sql = "select i.codigo, i.codigo_produto, p.nome, i.quantidade, i.precounitario "
+               + "from itempedido i join produto p on p.codigo = i.codigo_produto "
+               + "where i.codigo_pedido = ? order by i.codigo";
 
         try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
             stmt.setInt(1, pedidoId);
@@ -274,7 +317,7 @@ public class PedidoDAO implements GenericDAO {
                 while (rs.next()) {
                     ItemPedido oItem = new ItemPedido();
                     oItem.setId(rs.getInt("codigo"));
-                    oItem.setProdutoId(rs.getInt("produtoid"));
+                    oItem.setProdutoId(rs.getInt("codigo_produto"));
                     oItem.setProdutoNome(rs.getString("nome"));
                     oItem.setQuantidade(rs.getInt("quantidade"));
                     oItem.setPrecoUnitario(rs.getBigDecimal("precounitario"));
@@ -320,10 +363,10 @@ public class PedidoDAO implements GenericDAO {
 
     private void devolverEstoque(int pedidoId) throws SQLException {
         String sql = "update produto p set qtdeestoque = p.qtdeestoque + t.qtde from ("
-                + "select i.produtoid, sum(i.quantidade) as qtde "
-                + "from itempedido i join pedido pe on pe.codigo = i.pedidoid "
-                + "where i.pedidoid = ? and coalesce(pe.status, '') <> 'CANCELADO' "
-                + "group by i.produtoid) t where p.codigo = t.produtoid";
+                + "select i.codigo_produto, sum(i.quantidade) as qtde "
+                + "from itempedido i join pedido pe on pe.codigo = i.codigo_pedido "
+                + "where i.codigo_pedido = ? and coalesce(pe.status, '') <> 'CANCELADO' "
+                + "group by i.codigo_produto) t where p.codigo = t.codigo_produto";
         try (PreparedStatement ps = conexao.prepareStatement(sql)) {
             ps.setInt(1, pedidoId);
             ps.executeUpdate();

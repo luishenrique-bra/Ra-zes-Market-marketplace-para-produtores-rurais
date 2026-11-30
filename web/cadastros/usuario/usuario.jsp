@@ -37,7 +37,7 @@
                             <td align="left">${usuario.email}</td>
                             <td align="left">${usuario.telefone}</td>
                             <td align="center">
-                                <a href=${pageContext.request.contextPath}/EnderecoListar?usuarioId=${usuario.id}">Endereços</a>
+                                <a href="${pageContext.request.contextPath}/EnderecoListar?usuarioId=${usuario.id}">Endereços</a>
                             </td>
                             <td align="center">
                                 <a href="#" id="deletar" title="Excluir" onclick="deletar(${usuario.id})">
